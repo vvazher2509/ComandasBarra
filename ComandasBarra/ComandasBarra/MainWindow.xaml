@@ -1,0 +1,157 @@
+﻿<Window x:Class="ComandasBarra.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ComandasBarra"
+        xmlns:gc="clr-namespace:ComponentesGC;assembly=ComponentesGC"
+        mc:Ignorable="d"
+        Title="Comandas Barra - Cafetería IES Gran Capitán"
+        Width="1280" Height="820" WindowStartupLocation="CenterScreen" Background="#F6F2ED" FontFamily="Segoe UI">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolAVisibilidad"/>
+        <Style x:Key="BotonPrincipal" TargetType="Button">
+            <Setter Property="Height" Value="48"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="fondo" CornerRadius="10" Background="#1565C0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="fondo" Property="Background" Value="#0D47A1"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="360"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- CABECERA Y BUSQUEDA -->
+        <DockPanel Grid.ColumnSpan="2" Margin="0,0,0,16">
+            <Image Source="/Assets/logo.png" Height="48" Margin="0,0,12,0"/>
+            <gc:CampoBusqueda DockPanel.Dock="Right" Width="380" VerticalAlignment="Center" Marcador="Buscar..." BuscarCommand="{Binding BuscarCommand}"/>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Cafetería" FontSize="24" FontWeight="Bold"/>
+                <TextBlock Text="IES Gran Capitán - Comandas de barra" Foreground="#777777"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- CARTA -->
+        <DockPanel Grid.Row="1" Margin="0,0,16,0">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Carta" FontSize="20" FontWeight="Bold" Margin="0,0,16,0"/>
+                <!-- LEYENDA DE CATEGORIAS -->
+                <ItemsControl ItemsSource="{Binding Categorias}" VerticalAlignment="Center">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="White" CornerRadius="10" Padding="8,3" Margin="0,0,6,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="8" Height="8" Fill="{Binding Color}" Margin="0,0,6,0"/>
+                                    <TextBlock Text="{Binding Nombre}" FontSize="12"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
+                <!-- MANEJADOR DE LA CARTA, BUBBLE LIMIT -->
+                <ItemsControl ItemsSource="{Binding Productos}" gc:SelectorCantidad.CantidadCambiada="Carta_CantidadCambiada">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemContainerStyle>
+                        <!-- METODO DE FILTRADO OCULTANDO -->
+                        <Style TargetType="ContentPresenter">
+                            <Setter Property="Visibility" Value="{Binding Visible, Converter={StaticResource BoolAVisibilidad}}"/>
+                        </Style>
+                    </ItemsControl.ItemContainerStyle>
+                    <ItemsControl.ItemTemplate>
+                        <!-- XAML DE LA TARJETA -->
+                        <DataTemplate>
+                            <gc:TarjetaProducto Nombre="{Binding Nombre}"
+                                                Precio="{Binding Precio}"
+                                                ColorCategoria="{Binding Categoria.Color}"
+                                                Imagen="{Binding Imagen}"
+                                                Cantidad="{Binding Cantidad}"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </DockPanel>
+
+        <!-- COMANDA -->
+        <Border Grid.Row="1" Grid.Column="1" Background="White" CornerRadius="12" Padding="16">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Comanda" FontSize="20" FontWeight="Bold"/>
+                <Border DockPanel.Dock="Top" Background="#F1EEEA" CornerRadius="10" Padding="12,6" Margin="0,10">
+                    <DockPanel>
+                        <TextBlock Text="Comensales" VerticalAlignment="Center"/>
+                        <gc:SelectorCantidad x:Name="selectorComensales" HorizontalAlignment="Right" Minimo="1" Maximo="12" Valor="{Binding Comensales}"/>
+                    </DockPanel>
+                </Border>
+
+                <!-- DE ABAJO HACIA ARRIBA -->
+                <ListBox DockPanel.Dock="Bottom" Height="130" ItemsSource="{Binding Registro}"
+                         FontFamily="Consolas" FontSize="11" Background="#FAF8F6" BorderThickness="0"/>
+                <TextBlock DockPanel.Dock="Bottom" Text="Registro" Foreground="#777777" Margin="0,10,0,4"/>
+                <Button DockPanel.Dock="Bottom" Content="Nueva comanda" Style="{StaticResource BotonPrincipal}"
+                        Click="NuevaComanda_Click"/>
+                <DockPanel DockPanel.Dock="Bottom" Margin="0,10">
+                    <StackPanel>
+                        <TextBlock Text="Total" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Unidades, StringFormat={}{0} unidades}" Foreground="#777777" FontSize="11"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding Total, StringFormat={}{0:C}}" HorizontalAlignment="Right"
+                               FontSize="26" FontWeight="Bold" Foreground="#1565C0" VerticalAlignment="Center"/>
+                </DockPanel>
+
+                <!-- LINEAS DE COMANDA -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
+                    <ItemsControl ItemsSource="{Binding Lineas}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,4">
+                                    <Image Source="{Binding Imagen}" Width="36" Height="36"
+                                           Stretch="UniformToFill" Margin="0,0,10,0"/>
+                                    <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" FontWeight="SemiBold"
+                                               Text="{Binding Subtotal, StringFormat={}{0:C}}"/>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold"/>
+                                        <!-- Run Text es TwoWay por defecto asi que lo pasamos a OneWay -->
+                                        <TextBlock Foreground="#777777" FontSize="11">
+                                            <Run Text="{Binding Cantidad, Mode=OneWay}"/> × <Run Text="{Binding Precio, Mode=OneWay, StringFormat={}{0:C}}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

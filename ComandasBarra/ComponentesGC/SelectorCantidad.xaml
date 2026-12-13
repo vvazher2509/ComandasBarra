@@ -1,0 +1,42 @@
+﻿<UserControl x:Class="ComponentesGC.SelectorCantidad"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:ComponentesGC"
+             mc:Ignorable="d" 
+             d:DesignHeight="48" d:DesignWidth="140">
+    <UserControl.Resources>
+        <Style x:Key="BotonRedondo" TargetType="Button">
+            <Setter Property="Width" Value="44"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="Background" Value="#F1EEEA"/>
+            <Setter Property="Foreground" Value="#222222"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="fondo" CornerRadius="22" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="fondo" Property="Background" Value="#DDD6CA"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="fondo" Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel Orientation="Horizontal">
+        <Button x:Name="btnMenos" Content="-" Style="{StaticResource BotonRedondo}" Click="BtnMenos_Click"/>
+        <TextBlock MinWidth="36" FontSize="18" FontWeight="SemiBold" TextAlignment="Center" VerticalAlignment="Center" Text="{Binding Valor, RelativeSource={RelativeSource AncestorType=local:SelectorCantidad}}"/>
+        <Button x:Name="btnMas" Content="+" Style="{StaticResource BotonRedondo}" Click="BtnMas_Click"/>
+    </StackPanel>
+</UserControl>
